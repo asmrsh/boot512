@@ -1,0 +1,7 @@
+.asmr/
+build/
+target/
+*.o
+*.a
+*.img
+*.bin

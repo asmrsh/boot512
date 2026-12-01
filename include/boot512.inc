@@ -1,0 +1,9 @@
+.ifndef BOOT512_INC
+.equ BOOT512_INC, 1
+
+.equ BOOT512_SECTOR_SIZE, 512
+.equ BOOT512_MAX_CODE,    510
+.equ BOOT512_SIG_LO,      0x55
+.equ BOOT512_SIG_HI,      0xAA
+
+.endif

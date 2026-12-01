@@ -1,0 +1,15 @@
+[package]
+name = "boot512"
+version = "0.1.0"
+kind = "bin"
+entry = "src/main.s"
+arch = ["x86_64"]
+os = ["linux"]
+abi = "sysv"
+assembler = "gas"
+symbol_prefix = "boot512_"
+license = "MIT"
+repository = "https://github.com/asmrsh/boot512"
+description = "512-byte bare-metal x86 BIOS boot sector template & strict 0x55AA image builder in pure GAS assembly"
+
+[dependencies]
