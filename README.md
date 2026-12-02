@@ -15,3 +15,7 @@ bash tests/test_boot512.sh
 # Or run interactively:
 qemu-system-x86_64 -drive format=raw,file=build/boot512.img -nographic
 ```
+
+## Documentation
+
+[Project documentation](https://asmrsh.github.io/boot512/) is generated from the package manifest and assembly source. Run `asmr docs` to open the same reference locally.
