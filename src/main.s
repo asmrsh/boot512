@@ -5,10 +5,9 @@
 # Usage:
 #   boot512 <raw_code.bin> <out.img>
 
-.equ SYS_READ,   0
-.equ SYS_WRITE,  1
-.equ SYS_OPEN,   2
-.equ SYS_CLOSE,  3
+.include "gas-macros/equ.inc"
+.include "gas-macros/text.inc"
+gas_enum SYS_, 0, READ, WRITE, OPEN, CLOSE
 .equ SYS_EXIT,   60
 
 .equ O_RDONLY,   0
@@ -19,37 +18,21 @@
 .equ BOOT512_IMG_SIZE, 512
 
 .section .rodata
-msg_usage:
-    .ascii "usage: boot512 <raw_code.bin> <out.img>\n"
-.equ msg_usage_len, . - msg_usage
+gas_ascii_len msg_usage, "usage: boot512 <raw_code.bin> <out.img>\n"
 
-msg_ver:
-    .ascii "boot512 0.1.0 (pure x86_64 assembly 512-byte BIOS boot image builder)\n"
-.equ msg_ver_len, . - msg_ver
+gas_ascii_len msg_ver, "boot512 0.1.0 (pure x86_64 assembly 512-byte BIOS boot image builder)\n"
 
-err_open_in:
-    .ascii "boot512: error: cannot open input raw boot binary\n"
-.equ err_open_in_len, . - err_open_in
+gas_ascii_len err_open_in, "boot512: error: cannot open input raw boot binary\n"
 
-err_empty:
-    .ascii "boot512: error: input boot binary is empty\n"
-.equ err_empty_len, . - err_empty
+gas_ascii_len err_empty, "boot512: error: input boot binary is empty\n"
 
-err_oversize:
-    .ascii "boot512: error: boot code exceeds 510-byte limit (cannot fit 0x55AA signature)\n"
-.equ err_oversize_len, . - err_oversize
+gas_ascii_len err_oversize, "boot512: error: boot code exceeds 510-byte limit (cannot fit 0x55AA signature)\n"
 
-err_open_out:
-    .ascii "boot512: error: cannot create output image file\n"
-.equ err_open_out_len, . - err_open_out
+gas_ascii_len err_open_out, "boot512: error: cannot create output image file\n"
 
-err_write:
-    .ascii "boot512: error: failed to write 512-byte image\n"
-.equ err_write_len, . - err_write
+gas_ascii_len err_write, "boot512: error: failed to write 512-byte image\n"
 
-msg_ok:
-    .ascii "boot512: wrote verified 512-byte boot sector image (0x55AA)\n"
-.equ msg_ok_len, . - msg_ok
+gas_ascii_len msg_ok, "boot512: wrote verified 512-byte boot sector image (0x55AA)\n"
 
 .section .bss
 .align 8

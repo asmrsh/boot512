@@ -13,3 +13,4 @@ repository = "https://github.com/asmrsh/boot512"
 description = "512-byte bare-metal x86 BIOS boot sector template & strict 0x55AA image builder in pure GAS assembly"
 
 [dependencies]
+gas-macros = "^0.1.3"
