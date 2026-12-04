@@ -18,6 +18,11 @@ gas_enum SYS_, 0, READ, WRITE, OPEN, CLOSE
 .equ O_WRCREAT,  0x241
 .equ MODE_FILE,  0644
 
+.macro boot512_error_message message
+    leaq  \message(%rip), %rsi
+    movq  $\message\()_len, %rdx
+.endm
+
 .section .rodata
 gas_ascii_len msg_usage, "usage: boot512 <raw_code.bin> <out.img>\n"
 
@@ -158,28 +163,22 @@ _start:
     std_exit $0
 
 .Lusage:
-    leaq  msg_usage(%rip), %rsi
-    movq  $msg_usage_len, %rdx
+    boot512_error_message msg_usage
     jmp   .Ldie
 .Lerr_in:
-    leaq  err_open_in(%rip), %rsi
-    movq  $err_open_in_len, %rdx
+    boot512_error_message err_open_in
     jmp   .Ldie
 .Lerr_empty:
-    leaq  err_empty(%rip), %rsi
-    movq  $err_empty_len, %rdx
+    boot512_error_message err_empty
     jmp   .Ldie
 .Lerr_oversize:
-    leaq  err_oversize(%rip), %rsi
-    movq  $err_oversize_len, %rdx
+    boot512_error_message err_oversize
     jmp   .Ldie
 .Lerr_out:
-    leaq  err_open_out(%rip), %rsi
-    movq  $err_open_out_len, %rdx
+    boot512_error_message err_open_out
     jmp   .Ldie
 .Lerr_write:
-    leaq  err_write(%rip), %rsi
-    movq  $err_write_len, %rdx
+    boot512_error_message err_write
 .Ldie:
     linux_syscall1 $SYS_WRITE, $2
     std_exit $1
