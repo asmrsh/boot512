@@ -100,11 +100,7 @@ _start:
     movq  16(%r13), %r15        # out_path
 
     # Open raw boot binary
-    movq  $SYS_OPEN, %rax
-    movq  %r14, %rdi
-    movq  $O_RDONLY, %rsi
-    xorq  %rdx, %rdx
-    syscall
+    linux_syscall3 $SYS_OPEN, %r14, $O_RDONLY, $0
     testq %rax, %rax
     js    .Lerr_in
     movq  %rax, %rbx
