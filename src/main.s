@@ -5,6 +5,8 @@
 # Usage:
 #   boot512 <raw_code.bin> <out.img>
 
+.include "asmr-reuse/linux/linux_syscall1.inc"
+.include "asmr-reuse/linux/linux_syscall3.inc"
 .include "asmr-reuse/gas-macros/gas_enum.inc"
 .include "asmr-reuse/gas-macros/gas_ascii_len.inc"
 .include "asmr-reuse/std/std_write.inc"
@@ -118,9 +120,7 @@ _start:
     addq  %rax, %r12
     jmp   .Lrd_loop
 .Lrd_done:
-    movq  $SYS_CLOSE, %rax
-    movq  %rbx, %rdi
-    syscall
+    linux_syscall1 $SYS_CLOSE, %rbx
 
     testq %r12, %r12
     jz    .Lerr_empty
@@ -134,11 +134,7 @@ _start:
     js    .Lerr_oversize
 
     # Write exact 512-byte bootable image
-    movq  $SYS_OPEN, %rax
-    movq  %r15, %rdi
-    movq  $O_WRCREAT, %rsi
-    movq  $MODE_FILE, %rdx
-    syscall
+    linux_syscall3 $SYS_OPEN, %r15, $O_WRCREAT, $MODE_FILE
     testq %rax, %rax
     js    .Lerr_out
     movq  %rax, %rbx
@@ -147,9 +143,7 @@ _start:
     cmpq  $BOOT512_SECTOR_SIZE, %rax
     jne   .Lerr_write
 
-    movq  $SYS_CLOSE, %rax
-    movq  %rbx, %rdi
-    syscall
+    linux_syscall1 $SYS_CLOSE, %rbx
 
     std_write $1, msg_ok, $msg_ok_len
     jmp   .Lexit_ok
@@ -187,7 +181,5 @@ _start:
     leaq  err_write(%rip), %rsi
     movq  $err_write_len, %rdx
 .Ldie:
-    movq  $SYS_WRITE, %rax
-    movq  $2, %rdi
-    syscall
+    linux_syscall1 $SYS_WRITE, $2
     std_exit $1
