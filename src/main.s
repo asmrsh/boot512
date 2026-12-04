@@ -5,17 +5,16 @@
 # Usage:
 #   boot512 <raw_code.bin> <out.img>
 
-.include "gas-macros/equ.inc"
-.include "gas-macros/text.inc"
+.include "asmr-reuse/gas-macros/gas_enum.inc"
+.include "asmr-reuse/gas-macros/gas_ascii_len.inc"
+.include "asmr-reuse/std/std_write.inc"
+.include "asmr-reuse/std/std_exit.inc"
+.include "include/boot512.inc"
 gas_enum SYS_, 0, READ, WRITE, OPEN, CLOSE
-.equ SYS_EXIT,   60
 
 .equ O_RDONLY,   0
 .equ O_WRCREAT,  0x241
 .equ MODE_FILE,  0644
-
-.equ BOOT512_MAX_CODE, 510
-.equ BOOT512_IMG_SIZE, 512
 
 .section .rodata
 gas_ascii_len msg_usage, "usage: boot512 <raw_code.bin> <out.img>\n"
@@ -57,8 +56,8 @@ boot512_stamp_sector:
     incq  %rcx
     jmp   .Lbs_pad
 .Lbs_sig:
-    movb  $0x55, 510(%rdi)
-    movb  $0xaa, 511(%rdi)
+    movb  $BOOT512_SIG_LO, BOOT512_MAX_CODE(%rdi)
+    movb  $BOOT512_SIG_HI, BOOT512_MAX_CODE+1(%rdi)
     xorq  %rax, %rax
     ret
 .Lbs_err:
@@ -114,7 +113,7 @@ _start:
     leaq  boot512_img(%rip), %rsi
     addq  %r12, %rsi
     syscall
-    cmpq  $0, %rax
+    testq %rax, %rax
     jle   .Lrd_done
     addq  %rax, %r12
     jmp   .Lrd_loop
@@ -144,46 +143,25 @@ _start:
     js    .Lerr_out
     movq  %rax, %rbx
 
-    movq  $SYS_WRITE, %rax
-    movq  %rbx, %rdi
-    leaq  boot512_img(%rip), %rsi
-    movq  $BOOT512_IMG_SIZE, %rdx
-    syscall
-    cmpq  $BOOT512_IMG_SIZE, %rax
+    std_write %rbx, boot512_img, $BOOT512_SECTOR_SIZE
+    cmpq  $BOOT512_SECTOR_SIZE, %rax
     jne   .Lerr_write
 
     movq  $SYS_CLOSE, %rax
     movq  %rbx, %rdi
     syscall
 
-    movq  $SYS_WRITE, %rax
-    movq  $1, %rdi
-    leaq  msg_ok(%rip), %rsi
-    movq  $msg_ok_len, %rdx
-    syscall
-    movq  $SYS_EXIT, %rax
-    xorq  %rdi, %rdi
-    syscall
+    std_write $1, msg_ok, $msg_ok_len
+    jmp   .Lexit_ok
 
 .Lshow_ver:
-    movq  $SYS_WRITE, %rax
-    movq  $1, %rdi
-    leaq  msg_ver(%rip), %rsi
-    movq  $msg_ver_len, %rdx
-    syscall
-    movq  $SYS_EXIT, %rax
-    xorq  %rdi, %rdi
-    syscall
+    std_write $1, msg_ver, $msg_ver_len
+    jmp   .Lexit_ok
 
 .Lusage_ok:
-    movq  $SYS_WRITE, %rax
-    movq  $1, %rdi
-    leaq  msg_usage(%rip), %rsi
-    movq  $msg_usage_len, %rdx
-    syscall
-    movq  $SYS_EXIT, %rax
-    xorq  %rdi, %rdi
-    syscall
+    std_write $1, msg_usage, $msg_usage_len
+.Lexit_ok:
+    std_exit $0
 
 .Lusage:
     leaq  msg_usage(%rip), %rsi
@@ -212,6 +190,4 @@ _start:
     movq  $SYS_WRITE, %rax
     movq  $2, %rdi
     syscall
-    movq  $SYS_EXIT, %rax
-    movq  $1, %rdi
-    syscall
+    std_exit $1
